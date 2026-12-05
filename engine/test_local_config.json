@@ -1,0 +1,6 @@
+{
+  "pages": [
+    {"name": "Home",     "dev": "http://localhost:8077/home_dev.html",     "prod": "http://localhost:8077/home_prod.html"},
+    {"name": "Checkout", "dev": "http://localhost:8077/checkout_dev.html", "prod": "http://localhost:8077/checkout_prod.html"}
+  ]
+}

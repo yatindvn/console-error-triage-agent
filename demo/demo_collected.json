@@ -1,0 +1,118 @@
+{
+ "Home": {
+  "dev": [
+   {
+    "kind": "console",
+    "type": "warning",
+    "status": null,
+    "text": "Deprecated API 'webkitStorageInfo' used",
+    "location": "https://dev.example.com/app.js",
+    "env": "dev"
+   }
+  ],
+  "prod": [
+   {
+    "kind": "pageerror",
+    "type": "error",
+    "status": null,
+    "text": "Uncaught TypeError: Cannot read properties of null (reading 'addEventListener')",
+    "location": "https://www.example.com/app.js",
+    "env": "prod"
+   },
+   {
+    "kind": "network",
+    "type": "error",
+    "status": 500,
+    "text": "500 https://www.example.com/api/recommendations",
+    "location": "https://www.example.com/api/recommendations",
+    "env": "prod"
+   }
+  ]
+ },
+ "Product": {
+  "dev": [
+   {
+    "kind": "pageerror",
+    "type": "error",
+    "status": null,
+    "text": "Uncaught TypeError: price.toFixed is not a function",
+    "location": "https://dev.example.com/product.js",
+    "env": "dev"
+   }
+  ],
+  "prod": [
+   {
+    "kind": "pageerror",
+    "type": "error",
+    "status": null,
+    "text": "Uncaught TypeError: price.toFixed is not a function",
+    "location": "https://www.example.com/product.js",
+    "env": "prod"
+   },
+   {
+    "kind": "network",
+    "type": "error",
+    "status": 404,
+    "text": "404 https://www.example.com/img/size-chart.png",
+    "location": "https://www.example.com/img/size-chart.png",
+    "env": "prod"
+   }
+  ]
+ },
+ "Checkout": {
+  "dev": [],
+  "prod": [
+   {
+    "kind": "pageerror",
+    "type": "error",
+    "status": null,
+    "text": "ReferenceError: gtag is not defined",
+    "location": "https://www.example.com/checkout",
+    "env": "prod"
+   },
+   {
+    "kind": "network",
+    "type": "failed",
+    "status": 0,
+    "text": "request failed: https://www.example.com/js/analytics.js",
+    "location": "https://www.example.com/js/analytics.js",
+    "env": "prod"
+   }
+  ]
+ },
+ "Search": {
+  "dev": [
+   {
+    "kind": "console",
+    "type": "warning",
+    "status": null,
+    "text": "Mixed Content: loaded over HTTPS but requested insecure resource",
+    "location": "https://dev.example.com/search",
+    "env": "dev"
+   }
+  ],
+  "prod": [
+   {
+    "kind": "console",
+    "type": "warning",
+    "status": null,
+    "text": "Mixed Content: loaded over HTTPS but requested insecure resource",
+    "location": "https://www.example.com/search",
+    "env": "prod"
+   }
+  ]
+ },
+ "Blog": {
+  "dev": [],
+  "prod": [
+   {
+    "kind": "network",
+    "type": "error",
+    "status": 403,
+    "text": "403 https://www.example.com/api/comments",
+    "location": "https://www.example.com/api/comments",
+    "env": "prod"
+   }
+  ]
+ }
+}

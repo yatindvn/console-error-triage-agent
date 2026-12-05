@@ -1,0 +1,18 @@
+Console Error Triage Agent — C2 Evaluation
+==========================================
+
+Documents:
+- C2 Evaluation Proposal - Console Error Triage Agent.pdf   (approved)
+- Demo Script - Console Error Triage Agent.pdf              (what to click and say)
+
+The app:
+- engine\  -> the real tool. Opens dev+prod pages, collects console/network errors,
+              compares, classifies, writes report.html + report.csv.
+              Setup: pip install -r engine\requirements.txt ; python -m playwright install chromium
+              Run:   python engine\console_triage.py config.json --out report
+- demo\    -> open demo\console_triage_demo.html in a browser (no setup).
+              demo\sample_pages\ lets you show a real run on a local server.
+- README.md -> overview + the 2 skills (MCP + AI Agent).
+
+Skills: MCP (browser via Playwright MCP) + AI Agents.
+Data: only the pages you list are opened; use your own site's dev/prod URLs.

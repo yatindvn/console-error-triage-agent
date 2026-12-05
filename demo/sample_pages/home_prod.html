@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Home (prod)</title></head>
+<body><h1>Home</h1>
+<img src="/img/does-not-exist-logo.png" alt="logo">
+<script src="/js/missing-analytics.js"></script>
+<script>
+var user = undefined;
+try { console.log(user.id); } catch(e){ throw new Error("Cannot read properties of undefined (reading 'id')"); }
+fetch('/api/broken-endpoint').catch(function(){});
+</script></body></html>

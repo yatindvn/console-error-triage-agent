@@ -1,0 +1,31 @@
+name: Console Error Triage
+
+# Runs the agent automatically: weekly, and on demand. Fails the run if a new
+# High-severity error appears on prod but not dev (a release regression gate).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 2 * * 1"   # every Monday 02:00 UTC
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        working-directory: engine
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Run triage (fails on new-on-prod High)
+        working-directory: engine
+        run: python console_triage.py config.json --out ../report --fail-on-new-high
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: console-triage-report
+          path: report/

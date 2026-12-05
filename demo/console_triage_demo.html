@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Console error triage</title>
+<style>
+ :root{--bg:#f6f7f9;--card:#fff;--ink:#1a1d21;--muted:#5b636c;--line:#e4e7eb;--accent:#2d6cdf;
+  --hi:#c0392b;--hi-bg:#fbecea;--me:#b26a00;--me-bg:#fcf2e3;--lo:#5b636c;--lo-bg:#eef0f2;
+  --new:#c0392b;--both:#b26a00;--devonly:#2d7d46;}
+ *{box-sizing:border-box}
+ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+ .wrap{max-width:1120px;margin:0 auto;padding:24px 20px 60px}
+ h1{margin:0 0 4px;font-size:21px} .sub{color:var(--muted);font-size:13.5px;margin:0 0 8px}
+ .meta{font-size:12.5px;color:var(--muted);margin:0 0 14px}
+ .meta .fail{color:var(--hi);font-weight:600}
+ .summary{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 16px}
+ .stat{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px 16px;min-width:92px}
+ .stat b{display:block;font-size:20px}.stat span{font-size:12px;color:var(--muted)}
+ .stat.alert b{color:var(--hi)}
+ .controls{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px}
+ .field{display:flex;flex-direction:column;gap:5px}
+ .field label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+ .chips{display:flex;gap:7px;flex-wrap:wrap}
+ .chip{padding:6px 12px;border:1px solid var(--line);background:#fff;border-radius:999px;font-size:13px;cursor:pointer;user-select:none}
+ .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+ .chip:not(.on){color:#9aa0a6;text-decoration:line-through;background:#fff}
+ .hint{font-size:12px;color:var(--muted);margin:-2px 0 14px}
+ .note{font-size:12.5px;color:var(--muted);background:#eef0f2;border:1px solid var(--line);border-radius:7px;padding:7px 12px;margin:0 0 14px}
+ .note code{background:#fff;padding:1px 5px;border-radius:4px}
+ .spacer{flex:1}
+ button.exp{padding:9px 16px;border:0;border-radius:7px;background:var(--accent);color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+ button.exp:disabled{opacity:.45;cursor:not-allowed}
+ .row{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:9px;overflow:hidden}
+ .rhead{display:flex;align-items:center;gap:12px;padding:11px 15px;cursor:pointer}
+ .tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap}
+ .High{color:var(--hi);background:var(--hi-bg)}.Medium{color:var(--me);background:var(--me-bg)}.Low{color:var(--lo);background:var(--lo-bg)}
+ .st{font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap}
+ .st-new{color:var(--new);background:var(--hi-bg)}.st-both{color:var(--both);background:var(--me-bg)}.st-dev{color:var(--devonly);background:#e8f4ec}
+ .pg{font-weight:600;font-size:14px;white-space:nowrap}
+ .sig{flex:1;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .caret{color:var(--muted)}
+ .rbody{display:none;padding:0 15px 14px;border-top:1px solid var(--line)}
+ .row.open .rbody{display:block}.row.open .caret{transform:rotate(90deg)}
+ .grid{display:grid;grid-template-columns:120px 1fr;gap:4px 16px;margin-top:11px;font-size:13.5px}
+ .grid dt{color:var(--muted);font-weight:600}.grid dd{margin:0;word-break:break-word}
+ footer{margin-top:22px;font-size:12px;color:var(--muted);text-align:center}
+ #toast{display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;font-size:13.5px}
+</style></head>
+<body><div class="wrap">
+ <h1>Console error triage</h1>
+ <p class="sub">Dev vs Prod console &amp; network errors, grouped and prioritised. Expand a row for detail.</p>
+ <p class="meta">Generated 2026-12-05 20:19 · checked 5 page(s), dev vs prod · all pages loaded</p>
+ 
+ <div class="summary" id="summary"></div>
+ <div class="controls">
+  <div class="field"><label>Status</label><div class="chips" id="stchips"></div></div>
+  <div class="field"><label>Severity</label><div class="chips" id="sevchips"></div></div>
+  <div class="spacer"></div><button class="exp" id="copy">Copy CSV</button>
+ </div>
+ <p class="hint">A dark tag is shown; a crossed-out tag is hidden. Click a tag to toggle it.</p>
+ <div id="list"></div>
+ <footer>Each finding is a unique error signature. "New on prod" = present on prod but not dev.</footer>
+</div>
+<div id="toast"></div>
+<script>
+const ROWS=[{"Page": "Checkout", "Status": "New on prod", "Severity": "High", "Kind": "pageerror", "Signature": "ReferenceError: gtag is not defined @checkout", "Example": "ReferenceError: gtag is not defined", "What this means": "ReferenceError: the code used a function or variable that wasn't available. Often a script that failed to load, or loads in the wrong order.", "Dev": "", "Prod": "Y"}, {"Page": "Checkout", "Status": "New on prod", "Severity": "High", "Kind": "network", "Signature": "request failed: <url> @analytics.js", "Example": "request failed: https://www.example.com/js/analytics.js", "What this means": "A JavaScript file failed to load. If it's one of our own scripts, parts of the page may break — check the path/CDN and the deploy.", "Dev": "", "Prod": "Y"}, {"Page": "Home", "Status": "New on prod", "Severity": "High", "Kind": "pageerror", "Signature": "Uncaught TypeError: Cannot read properties of null (reading 'addEventListener') @app.js", "Example": "Uncaught TypeError: Cannot read properties of null (reading 'addEventListener')", "What this means": "TypeError: the code tried to use something that was null/undefined — usually a missing element or data that hadn't loaded yet. Add a null-check/guard.", "Dev": "", "Prod": "Y"}, {"Page": "Home", "Status": "New on prod", "Severity": "High", "Kind": "network", "Signature": "<n> <url> @recommendations", "Example": "500 https://www.example.com/api/recommendations", "What this means": "Server error (5xx). The backend did not respond correctly — a server-side problem to investigate.", "Dev": "", "Prod": "Y"}, {"Page": "Blog", "Status": "New on prod", "Severity": "Medium", "Kind": "network", "Signature": "<n> <url> @comments", "Example": "403 https://www.example.com/api/comments", "What this means": "Forbidden (403). The server refused access — an auth, permission or hotlink-protection issue.", "Dev": "", "Prod": "Y"}, {"Page": "Product", "Status": "New on prod", "Severity": "Medium", "Kind": "network", "Signature": "<n> <url> @size-chart.png", "Example": "404 https://www.example.com/img/size-chart.png", "What this means": "Resource not found (404). A file or endpoint is missing or the path is wrong — check the deploy or the URL.", "Dev": "", "Prod": "Y"}, {"Page": "Product", "Status": "Both", "Severity": "High", "Kind": "pageerror", "Signature": "Uncaught TypeError: price.toFixed is not a function @product.js", "Example": "Uncaught TypeError: price.toFixed is not a function", "What this means": "An uncaught JavaScript error. It can stop later code on the page from running — worth investigating.", "Dev": "Y", "Prod": "Y"}, {"Page": "Search", "Status": "Both", "Severity": "Low", "Kind": "console", "Signature": "Mixed Content: loaded over HTTPS but requested insecure resource @search", "Example": "Mixed Content: loaded over HTTPS but requested insecure resource", "What this means": "An HTTPS page tried to load an insecure http:// resource; the browser blocks it. Change the resource URL to https.", "Dev": "Y", "Prod": "Y"}, {"Page": "Home", "Status": "Only on dev", "Severity": "Low", "Kind": "console", "Signature": "Deprecated API 'webkitStorageInfo' used @app.js", "Example": "Deprecated API 'webkitStorageInfo' used", "What this means": "Deprecation warning. It still works today but the API is on the way out; plan to update it.", "Dev": "Y", "Prod": ""}], COLS=["Page", "Status", "Severity", "Kind", "Signature", "Example", "What this means", "Dev", "Prod"];
+const ST_ORDER=["New on prod","Prod","Both","Only on dev","Dev"], SEV_ORDER=["High","Medium","Low"];
+const STATUSES=ST_ORDER.filter(s=>ROWS.some(r=>r.Status===s)).concat([...new Set(ROWS.map(r=>r.Status))].filter(s=>!ST_ORDER.includes(s)));
+const SEVS=SEV_ORDER.filter(s=>ROWS.some(r=>r.Severity===s));
+let actSt=new Set(STATUSES), actSev=new Set(SEVS);
+function chip(c,on){return '<span class="chip'+(on?' on':'')+'" data-v="'+c+'">'+c+'</span>';}
+document.getElementById('stchips').innerHTML=STATUSES.map(c=>chip(c,true)).join('');
+document.getElementById('sevchips').innerHTML=SEVS.map(c=>chip(c,true)).join('');
+function wire(id,set){document.getElementById(id).querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{
+ const v=ch.dataset.v; if(set.has(v)){set.delete(v);ch.classList.remove('on');}else{set.add(v);ch.classList.add('on');} render();});}
+wire('stchips',actSt); wire('sevchips',actSev);
+const stClass=s=>s==="New on prod"?"st-new":s==="Both"?"st-both":"st-dev";
+const esc=s=>String(s==null?'':s).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+function filtered(){return ROWS.filter(r=>actSt.has(r.Status)&&actSev.has(r.Severity));}
+function render(){
+ const rows=filtered();
+ const high=rows.filter(r=>r.Severity==="High").length;
+ let tiles='<div class="stat"><b>'+rows.length+'</b><span>Findings</span></div>'+
+  '<div class="stat'+(high?' alert':'')+'"><b>'+high+'</b><span>High severity</span></div>';
+ if(ROWS.some(r=>r.Status==="New on prod")){
+   const np=rows.filter(r=>r.Status==="New on prod").length;
+   const nph=rows.filter(r=>r.Status==="New on prod"&&r.Severity==="High").length;
+   tiles+='<div class="stat"><b>'+np+'</b><span>New on prod</span></div>'+
+          '<div class="stat'+(nph?' alert':'')+'"><b>'+nph+'</b><span>New on prod (High)</span></div>';
+ }
+ document.getElementById('summary').innerHTML=tiles;
+ document.getElementById('list').innerHTML=rows.map(r=>`
+  <div class="row"><div class="rhead">
+    <span class="st ${stClass(r.Status)}">${r.Status}</span>
+    <span class="tag ${r.Severity}">${r.Severity}</span>
+    <span class="pg">${esc(r.Page)}</span>
+    <span class="sig">${esc(r.Example)}</span>
+    <span class="caret">▸</span></div>
+   <div class="rbody"><dl class="grid">
+    <dt>What this means</dt><dd>${esc(r["What this means"])}</dd>
+    <dt>Kind</dt><dd>${esc(r.Kind)}</dd>
+    <dt>Signature</dt><dd>${esc(r.Signature)}</dd>
+    <dt>Dev</dt><dd>${r.Dev?'present':'—'}</dd>
+    <dt>Prod</dt><dd>${r.Prod?'present':'—'}</dd>
+   </dl></div></div>`).join('')||'<p style="color:var(--muted)">No findings match the filter.</p>';
+ document.querySelectorAll('.rhead').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('open'));
+ const cp=document.getElementById('copy'); cp.disabled=rows.length===0; cp.textContent=rows.length===0?'Nothing to copy':'Copy CSV';
+}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',1600);}
+function cell(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+document.getElementById('copy').onclick=()=>{
+ const rows=filtered();const csv=[COLS.join(',')].concat(rows.map(r=>COLS.map(c=>cell(r[c])).join(','))).join('\n');
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(csv).then(()=>toast('Copied '+rows.length+' rows')).catch(()=>fb(csv));}else fb(csv);
+ function fb(t){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copied '+rows.length+' rows');}catch(e){toast('Press Ctrl/Cmd+C');}setTimeout(()=>ta.remove(),100);}
+};
+render();
+</script></body></html>

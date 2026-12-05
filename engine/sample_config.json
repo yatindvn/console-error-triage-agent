@@ -1,0 +1,7 @@
+{
+  "pages": [
+    {"name": "Home",     "dev": "https://dev.example.com/",         "prod": "https://www.example.com/"},
+    {"name": "Product",  "dev": "https://dev.example.com/product",  "prod": "https://www.example.com/product"},
+    {"name": "Checkout", "dev": "https://dev.example.com/checkout", "prod": "https://www.example.com/checkout"}
+  ]
+}

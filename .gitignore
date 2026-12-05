@@ -1,0 +1,5 @@
+report/
+__pycache__/
+*.pyc
+.DS_Store
+collected.json

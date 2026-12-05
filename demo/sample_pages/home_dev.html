@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Home (dev)</title></head>
+<body><h1>Home</h1>
+<script>
+console.warn("Deprecated API used: please migrate to v2");
+var user = undefined;
+try { console.log(user.id); } catch(e){ throw new Error("Cannot read properties of undefined (reading 'id')"); }
+</script></body></html>

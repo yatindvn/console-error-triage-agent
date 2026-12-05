@@ -1,0 +1,15 @@
+{
+  "pages": [
+    {"name": "Home",            "dev": "https://dev.tothenew.net/",                              "prod": "https://www.tothenew.com/"},
+    {"name": "About",           "dev": "https://dev.tothenew.net/about-us",                      "prod": "https://www.tothenew.com/about-us"},
+    {"name": "Insights",        "dev": "https://dev.tothenew.net/insights",                      "prod": "https://www.tothenew.com/insights"},
+    {"name": "Services",        "dev": "https://dev.tothenew.net/services",                      "prod": "https://www.tothenew.com/services"},
+    {"name": "Generative AI",   "dev": "https://dev.tothenew.net/services/generative-ai-services","prod": "https://www.tothenew.com/services/generative-ai-services"},
+    {"name": "Industries",      "dev": "https://dev.tothenew.net/industries",                    "prod": "https://www.tothenew.com/industries"},
+    {"name": "Solutions",       "dev": "https://dev.tothenew.net/solutions",                     "prod": "https://www.tothenew.com/solutions"},
+    {"name": "Careers",         "dev": "https://dev.tothenew.net/careers",                       "prod": "https://www.tothenew.com/careers"},
+    {"name": "Contact",         "dev": "https://dev.tothenew.net/contact-us",                    "prod": "https://www.tothenew.com/contact-us"},
+    {"name": "Case studies",    "dev": "https://dev.tothenew.net/insights/case-studies",         "prod": "https://www.tothenew.com/insights/case-studies"},
+    {"name": "Blog",            "dev": "https://dev.tothenew.net/blog",                          "prod": "https://www.tothenew.com/blog"}
+  ]
+}
