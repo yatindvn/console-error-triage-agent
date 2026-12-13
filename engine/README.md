@@ -14,7 +14,6 @@ web_app.py          web page: enter a URL -> issues listed underneath
 console_triage.py   main CLI: collect (browser) -> compare -> report
 classify.py         severity + signature rules (pure, testable)
 config.json         tothenew.com dev/prod URL pairs (11 pages)
-sample_config.json  example dev/prod URL pairs
 test_local_config.json  points at demo/sample_pages on a local server
 ignore_list.json    patterns to hide (third-party trackers, etc.) — edit freely
 requirements.txt    Python deps (playwright)
@@ -60,8 +59,8 @@ Open `report/report.html` (interactive: filter by status/severity, **Download CS
 `report/report.csv`.
 
 ### Testing another website
-Make a new config (copy `sample_config.json`, e.g. to `mysite_config.json`) with that site's
-pages, and give it its own output folder so the tothenew report isn't overwritten:
+Make a new config (copy `config.json`, e.g. to `mysite_config.json`) and replace the URLs
+with that site's pages, and give it its own output folder so the tothenew report isn't overwritten:
 ```
 python console_triage.py mysite_config.json --out report_mysite
 ```
