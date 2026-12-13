@@ -9,7 +9,9 @@ The app:
 - engine\  -> the real tool. Opens dev+prod pages, collects console/network errors,
               compares, classifies, writes report.html + report.csv.
               Setup: pip install -r engine\requirements.txt ; python -m playwright install chromium
-              Run:   python engine\console_triage.py config.json --out report
+              Web page: cd engine ; python web_app.py  -> open http://localhost:8000,
+                        paste a URL, click Check (issues listed below, Download CSV)
+              Many pages: cd engine ; python console_triage.py config.json --out report
 - demo\    -> open demo\console_triage_demo.html in a browser (no setup).
               demo\sample_pages\ lets you show a real run on a local server.
 - README.md -> overview + the 2 skills (MCP + AI Agent).

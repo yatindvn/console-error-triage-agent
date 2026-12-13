@@ -349,7 +349,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
  <div class="controls">
   <div class="field"><label>Status</label><div class="chips" id="stchips"></div></div>
   <div class="field"><label>Severity</label><div class="chips" id="sevchips"></div></div>
-  <div class="spacer"></div><button class="exp" id="copy">Copy CSV</button>
+  <div class="spacer"></div><button class="exp" id="copy">Download CSV</button>
  </div>
  <p class="hint">A dark tag is shown; a crossed-out tag is hidden. Click a tag to toggle it.</p>
  <div id="list"></div>
@@ -398,14 +398,17 @@ function render(){
     <dt>Prod</dt><dd>${r.Prod?'present':'—'}</dd>
    </dl></div></div>`).join('')||'<p style="color:var(--muted)">No findings match the filter.</p>';
  document.querySelectorAll('.rhead').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('open'));
- const cp=document.getElementById('copy'); cp.disabled=rows.length===0; cp.textContent=rows.length===0?'Nothing to copy':'Copy CSV';
+ const cp=document.getElementById('copy'); cp.disabled=rows.length===0; cp.textContent=rows.length===0?'Nothing to download':'Download CSV';
 }
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',1600);}
 function cell(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
 document.getElementById('copy').onclick=()=>{
- const rows=filtered();const csv=[COLS.join(',')].concat(rows.map(r=>COLS.map(c=>cell(r[c])).join(','))).join('\n');
- if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(csv).then(()=>toast('Copied '+rows.length+' rows')).catch(()=>fb(csv));}else fb(csv);
- function fb(t){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copied '+rows.length+' rows');}catch(e){toast('Press Ctrl/Cmd+C');}setTimeout(()=>ta.remove(),100);}
+ const rows=filtered();const csv=[COLS.join(',')].concat(rows.map(r=>COLS.map(c=>cell(r[c])).join(','))).join('\r\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='console_triage_'+new Date().toISOString().slice(0,10)+'.csv';
+ document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+ toast('Downloaded '+rows.length+' rows');
 };
 render();
 </script></body></html>"""

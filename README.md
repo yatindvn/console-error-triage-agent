@@ -8,8 +8,18 @@ Two versions:
 ## engine/ — the real tool
 Runs with a browser (via a browser MCP in the Kiro agent version, or Playwright directly).
 Opens dev + prod URLs, collects console/network errors, compares, classifies severity,
-writes an interactive HTML report + CSV. Contains the engine, the `.kiro` agent config and
-helper files. See `engine/README.md`.
+writes an interactive HTML report + CSV (with a Download CSV button). Contains the engine,
+the `.kiro` agent config and helper files. See `engine/README.md`.
+
+Quickest way to try it on any site — the web page:
+```
+cd engine
+pip install -r requirements.txt
+python -m playwright install chromium
+python web_app.py
+```
+Open http://localhost:8000, paste a URL, click **Check** — the issues are listed underneath.
+For many pages at once: `python console_triage.py config.json --out report`.
 
 ## demo/ — for showing the team
 A zero-setup sample report you open in a browser, plus sample pages for a real local run.
